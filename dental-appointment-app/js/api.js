@@ -15,12 +15,12 @@ const SUPABASE_CONFIG = {
 };
 
 const INITIAL_SERVICES = [
-  { id: 'srv-1', title: 'General Checkup & Cleaning', duration: '45 mins', price: '$95', desc: 'Comprehensive oral examination, scaling, and polishing.', icon: 'ðŸ©º' },
-  { id: 'srv-2', title: 'Laser Teeth Whitening', duration: '60 mins', price: '$240', desc: 'In-office professional LED whitening system.', icon: 'âœ¨' },
-  { id: 'srv-3', title: 'Orthodontics & Invisalign', duration: '30 mins', price: '$150', desc: 'Alignment consultation and 3D intraoral scanning.', icon: 'ðŸ˜' },
-  { id: 'srv-4', title: 'Cosmetic Veneers & Bonding', duration: '60 mins', price: '$350+', desc: 'Porcelain veneer consultation.', icon: 'ðŸ’Ž' },
-  { id: 'srv-5', title: 'Emergency Dental Care', duration: '30 mins', price: '$120', desc: 'Priority emergency relief.', icon: 'ðŸš¨' },
-  { id: 'srv-6', title: 'Dental Implant Consultation', duration: '45 mins', price: '$200', desc: 'Permanent titanium post replacement consultation.', icon: 'ðŸ¦·' }
+  { id: 'srv-1', title: 'General Checkup & Cleaning', duration: '45 mins', price: '$95', desc: 'Comprehensive oral examination, scaling, and polishing.', icon: '\u{1FA7A}' },
+  { id: 'srv-2', title: 'Laser Teeth Whitening', duration: '60 mins', price: '$240', desc: 'In-office professional LED whitening system.', icon: '\u{2728}' },
+  { id: 'srv-3', title: 'Orthodontics & Invisalign', duration: '30 mins', price: '$150', desc: 'Alignment consultation and 3D intraoral scanning.', icon: '\u{1F601}' },
+  { id: 'srv-4', title: 'Cosmetic Veneers & Bonding', duration: '60 mins', price: '$350+', desc: 'Porcelain veneer consultation.', icon: '\u{1F48E}' },
+  { id: 'srv-5', title: 'Emergency Dental Care', duration: '30 mins', price: '$120', desc: 'Priority emergency relief.', icon: '\u{1F6A8}' },
+  { id: 'srv-6', title: 'Dental Implant Consultation', duration: '45 mins', price: '$200', desc: 'Permanent titanium post replacement consultation.', icon: '\u{1F9B7}' }
 ];
 
 const INITIAL_DOCTORS = [
