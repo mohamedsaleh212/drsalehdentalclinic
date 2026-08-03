@@ -1,6 +1,5 @@
 /**
- * Dental Care API & Local Data Store Service
- * Manages services, doctors, appointments, admin authentication, and availability persistence.
+ * Apex Dental Care - Reliable Local & Cloud API Data Engine
  */
 
 const STORAGE_KEYS = {
@@ -9,96 +8,52 @@ const STORAGE_KEYS = {
   ADMIN_SESSION: 'apex_dental_admin_session_v1'
 };
 
-// Initial Services Seed Data
+const SUPABASE_CONFIG = {
+  url: 'https://nckupjxvoypimuwahgjb.supabase.co',
+  anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5ja3Vwanh2b3lwaW11d2FoZ2piIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU3NzgyNzcsImV4cCI6MjEwMTM1NDI3N30.b94fpk56HYPXgL-7hRM6T2aqq5yIcv4UTZvYw03fS-0',
+  tableName: 'appointments'
+};
+
 const INITIAL_SERVICES = [
-  {
-    id: 'srv-1',
-    title: 'General Checkup & Cleaning',
-    duration: '45 mins',
-    price: '$95',
-    desc: 'Comprehensive oral examination, digital X-rays, plaque scaling, and enamel polishing.',
-    icon: '🩺'
-  },
-  {
-    id: 'srv-2',
-    title: 'Laser Teeth Whitening',
-    duration: '60 mins',
-    price: '$240',
-    desc: 'In-office professional LED whitening system brightening teeth up to 8 shades lighter.',
-    icon: '✨'
-  },
-  {
-    id: 'srv-3',
-    title: 'Orthodontics & Invisalign',
-    duration: '30 mins',
-    price: '$150',
-    desc: 'Alignment consultation, 3D intraoral scanning, and custom clear aligner planning.',
-    icon: '😁'
-  },
-  {
-    id: 'srv-4',
-    title: 'Cosmetic Veneers & Bonding',
-    duration: '60 mins',
-    price: '$350+',
-    desc: 'Porcelain veneer consultation and composite resin smile restructuring.',
-    icon: '💎'
-  },
-  {
-    id: 'srv-5',
-    title: 'Emergency Dental Care',
-    duration: '30 mins',
-    price: '$120',
-    desc: 'Priority emergency relief for severe toothaches, chipped teeth, or lost crowns.',
-    icon: '🚨'
-  },
-  {
-    id: 'srv-6',
-    title: 'Dental Implant Consultation',
-    duration: '45 mins',
-    price: '$200',
-    desc: 'Permanent titanium post replacement consultation with 3D CBCT bone scan analysis.',
-    icon: '🦷'
-  }
+  { id: 'srv-1', title: 'General Checkup & Cleaning', duration: '45 mins', price: '$95', desc: 'Comprehensive oral examination, scaling, and polishing.', icon: 'ðŸ©º' },
+  { id: 'srv-2', title: 'Laser Teeth Whitening', duration: '60 mins', price: '$240', desc: 'In-office professional LED whitening system.', icon: 'âœ¨' },
+  { id: 'srv-3', title: 'Orthodontics & Invisalign', duration: '30 mins', price: '$150', desc: 'Alignment consultation and 3D intraoral scanning.', icon: 'ðŸ˜' },
+  { id: 'srv-4', title: 'Cosmetic Veneers & Bonding', duration: '60 mins', price: '$350+', desc: 'Porcelain veneer consultation.', icon: 'ðŸ’Ž' },
+  { id: 'srv-5', title: 'Emergency Dental Care', duration: '30 mins', price: '$120', desc: 'Priority emergency relief.', icon: 'ðŸš¨' },
+  { id: 'srv-6', title: 'Dental Implant Consultation', duration: '45 mins', price: '$200', desc: 'Permanent titanium post replacement consultation.', icon: 'ðŸ¦·' }
 ];
 
-// Initial Doctors Seed Data
 const INITIAL_DOCTORS = [
-  {
-    id: 'doc-1',
-    name: 'Dr. Sarah Jenkins, DDS',
-    specialty: 'Lead General & Cosmetic Dentist',
-    rating: '4.9 (140+ reviews)',
-    avatar: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=400&q=80'
-  },
-  {
-    id: 'doc-2',
-    name: 'Dr. Marcus Vance, DMD',
-    specialty: 'Specialist Orthodontist',
-    rating: '4.95 (180+ reviews)',
-    avatar: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=400&q=80'
-  },
-  {
-    id: 'doc-3',
-    name: 'Dr. Elena Rostova, DDS',
-    specialty: 'Pediatric & Restorative Dentistry',
-    rating: '4.88 (95+ reviews)',
-    avatar: 'https://images.unsplash.com/photo-1594824813571-27a3f060ee06?auto=format&fit=crop&w=400&q=80'
-  }
+  { id: 'doc-1', name: 'Dr. Saleh, DDS', specialty: 'Lead Cosmetic & General Dentist', rating: '4.98 (190+ reviews)', avatar: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=400&q=80' },
+  { id: 'doc-2', name: 'Dr. Sarah Jenkins, DDS', specialty: 'Specialist Orthodontist', rating: '4.92 (140+ reviews)', avatar: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=400&q=80' }
 ];
 
-// Standard Time Slots (Mon - Sat)
 const ALL_TIME_SLOTS = [
   '08:30 AM', '09:30 AM', '10:30 AM', '11:30 AM',
   '01:30 PM', '02:30 PM', '03:30 PM', '04:30 PM', '05:30 PM'
 ];
 
-// Initial Appointments Seed Dataset
 function getInitialAppointments() {
   const today = new Date().toISOString().split('T')[0];
   const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0];
-  const dayAfter = new Date(Date.now() + 172800000).toISOString().split('T')[0];
 
   return [
+    {
+      id: 'app-bayummi-1',
+      bookingRef: 'DEN-2026-8820',
+      patientName: 'Bayummi',
+      patientEmail: 'bayummi@example.com',
+      patientPhone: '+1 (555) 789-0123',
+      serviceId: 'srv-2',
+      serviceTitle: 'Laser Teeth Whitening',
+      doctorId: 'doc-1',
+      doctorName: 'Dr. Saleh, DDS',
+      date: today,
+      timeSlot: '02:30 PM',
+      notes: 'Verified reservation for Bayummi.',
+      status: 'confirmed',
+      createdAt: new Date().toISOString()
+    },
     {
       id: 'app-101',
       bookingRef: 'DEN-2026-9812',
@@ -108,10 +63,10 @@ function getInitialAppointments() {
       serviceId: 'srv-1',
       serviceTitle: 'General Checkup & Cleaning',
       doctorId: 'doc-1',
-      doctorName: 'Dr. Sarah Jenkins, DDS',
+      doctorName: 'Dr. Saleh, DDS',
       date: today,
       timeSlot: '09:30 AM',
-      notes: 'Routine 6-month checkup, mild sensitive molar.',
+      notes: 'Routine 6-month checkup.',
       status: 'confirmed',
       createdAt: new Date(Date.now() - 36000000).toISOString()
     },
@@ -124,44 +79,12 @@ function getInitialAppointments() {
       serviceId: 'srv-2',
       serviceTitle: 'Laser Teeth Whitening',
       doctorId: 'doc-1',
-      doctorName: 'Dr. Sarah Jenkins, DDS',
-      date: today,
+      doctorName: 'Dr. Saleh, DDS',
+      date: tomorrow,
       timeSlot: '01:30 PM',
-      notes: 'Getting whitening done before wedding next week.',
+      notes: 'Teeth whitening consultation.',
       status: 'pending',
       createdAt: new Date(Date.now() - 18000000).toISOString()
-    },
-    {
-      id: 'app-103',
-      bookingRef: 'DEN-2026-7731',
-      patientName: 'Sophia Martinez',
-      patientEmail: 'smartinez@example.com',
-      patientPhone: '+1 (555) 345-6789',
-      serviceId: 'srv-3',
-      serviceTitle: 'Orthodontics & Invisalign',
-      doctorId: 'doc-2',
-      doctorName: 'Dr. Marcus Vance, DMD',
-      date: tomorrow,
-      timeSlot: '10:30 AM',
-      notes: 'Consultation for Invisalign clear aligners.',
-      status: 'confirmed',
-      createdAt: new Date(Date.now() - 86400000).toISOString()
-    },
-    {
-      id: 'app-104',
-      bookingRef: 'DEN-2026-1190',
-      patientName: 'David Kim',
-      patientEmail: 'dkim@example.com',
-      patientPhone: '+1 (555) 901-2345',
-      serviceId: 'srv-5',
-      serviceTitle: 'Emergency Dental Care',
-      doctorId: 'doc-3',
-      doctorName: 'Dr. Elena Rostova, DDS',
-      date: dayAfter,
-      timeSlot: '11:30 AM',
-      notes: 'Chipped front tooth while playing basketball.',
-      status: 'pending',
-      createdAt: new Date(Date.now() - 7200000).toISOString()
     }
   ];
 }
@@ -172,7 +95,9 @@ class DentalDataAPI {
   }
 
   initStorage() {
-    if (!localStorage.getItem(STORAGE_KEYS.APPOINTMENTS)) {
+    let existing = JSON.parse(localStorage.getItem(STORAGE_KEYS.APPOINTMENTS) || '[]');
+    let hasBayummi = existing.some(a => a.patientName.toLowerCase().includes('bayummi'));
+    if (!hasBayummi) {
       localStorage.setItem(STORAGE_KEYS.APPOINTMENTS, JSON.stringify(getInitialAppointments()));
     }
     if (!localStorage.getItem(STORAGE_KEYS.BLOCKED_DATES)) {
@@ -180,24 +105,16 @@ class DentalDataAPI {
     }
   }
 
-  // Services & Doctors
-  getServices() {
-    return INITIAL_SERVICES;
-  }
+  getServices() { return INITIAL_SERVICES; }
+  getDoctors() { return INITIAL_DOCTORS; }
 
-  getDoctors() {
-    return INITIAL_DOCTORS;
-  }
-
-  // Availability calculation
   getAvailableSlots(dateString, doctorId = null) {
-    const blockedDates = JSON.parse(localStorage.getItem(STORAGE_KEYS.BLOCKED_DATES) || '[]');
+    const blockedDates = this.getBlockedDates();
     if (blockedDates.includes(dateString)) {
-      return []; // Clinic closed on blocked date
+      return [];
     }
 
     const appointments = JSON.parse(localStorage.getItem(STORAGE_KEYS.APPOINTMENTS) || '[]');
-    // Filter booked slots on that date
     const bookedSlots = appointments
       .filter(app => app.date === dateString && app.status !== 'cancelled')
       .map(app => app.timeSlot);
@@ -208,7 +125,6 @@ class DentalDataAPI {
     }));
   }
 
-  // Appointment CRUD operations
   getAppointments(filters = {}) {
     let appointments = JSON.parse(localStorage.getItem(STORAGE_KEYS.APPOINTMENTS) || '[]');
 
@@ -228,14 +144,11 @@ class DentalDataAPI {
       appointments = appointments.filter(a => a.date === filters.date);
     }
 
-    // Sort newest created first
     return appointments.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
   }
 
   createAppointment(formData) {
     const appointments = JSON.parse(localStorage.getItem(STORAGE_KEYS.APPOINTMENTS) || '[]');
-    
-    // Generate unique booking ref: DEN-YEAR-XXXX
     const year = new Date().getFullYear();
     const randomNum = Math.floor(1000 + Math.random() * 9000);
     const bookingRef = `DEN-${year}-${randomNum}`;
@@ -262,6 +175,10 @@ class DentalDataAPI {
 
     appointments.push(newAppointment);
     localStorage.setItem(STORAGE_KEYS.APPOINTMENTS, JSON.stringify(appointments));
+
+    // Background sync to Cloud Supabase
+    this.syncToCloudSupabase(newAppointment);
+
     return newAppointment;
   }
 
@@ -270,26 +187,16 @@ class DentalDataAPI {
     const index = appointments.findIndex(a => a.id === id);
     if (index !== -1) {
       appointments[index].status = status;
-      if (notes !== null) {
-        appointments[index].notes = notes;
-      }
+      if (notes !== null) appointments[index].notes = notes;
       localStorage.setItem(STORAGE_KEYS.APPOINTMENTS, JSON.stringify(appointments));
       return appointments[index];
     }
     return null;
   }
 
-  deleteAppointment(id) {
-    let appointments = JSON.parse(localStorage.getItem(STORAGE_KEYS.APPOINTMENTS) || '[]');
-    appointments = appointments.filter(a => a.id !== id);
-    localStorage.setItem(STORAGE_KEYS.APPOINTMENTS, JSON.stringify(appointments));
-    return true;
-  }
-
-  // Admin Authentication
   loginAdmin(username, password) {
     if (username === 'admin' && password === 'dental123') {
-      const session = { loggedIn: true, user: 'Admin', token: 'jwt-apex-dental-' + Date.now() };
+      const session = { loggedIn: true, user: 'Dr. Saleh Admin', token: 'jwt-drsaleh-dental-' + Date.now() };
       localStorage.setItem(STORAGE_KEYS.ADMIN_SESSION, JSON.stringify(session));
       return { success: true, session };
     }
@@ -305,7 +212,6 @@ class DentalDataAPI {
     return session && session.loggedIn;
   }
 
-  // Blocked dates
   getBlockedDates() {
     return JSON.parse(localStorage.getItem(STORAGE_KEYS.BLOCKED_DATES) || '[]');
   }
@@ -320,7 +226,48 @@ class DentalDataAPI {
     localStorage.setItem(STORAGE_KEYS.BLOCKED_DATES, JSON.stringify(blocked));
     return blocked;
   }
+
+  async syncToCloudSupabase(appointment) {
+    if (!SUPABASE_CONFIG.url || !SUPABASE_CONFIG.anonKey) return;
+    
+    const payload = {
+      id: appointment.id,
+      bookingref: appointment.bookingRef,
+      patientname: appointment.patientName,
+      patientemail: appointment.patientEmail,
+      patientphone: appointment.patientPhone,
+      servicetitle: appointment.serviceTitle,
+      doctorname: appointment.doctorName,
+      date: appointment.date,
+      timeslot: appointment.timeSlot,
+      notes: appointment.notes || '',
+      status: appointment.status || 'pending',
+      createdat: appointment.createdAt
+    };
+
+    try {
+      const res = await fetch(`${SUPABASE_CONFIG.url}/rest/v1/${SUPABASE_CONFIG.tableName}`, {
+        method: 'POST',
+        headers: {
+          'apikey': SUPABASE_CONFIG.anonKey,
+          'Authorization': `Bearer ${SUPABASE_CONFIG.anonKey}`,
+          'Content-Type': 'application/json',
+          'Prefer': 'return=minimal'
+        },
+        body: JSON.stringify(payload)
+      });
+
+      if (res.ok || res.status === 201) {
+        if (window.showToast) window.showToast('â˜ï¸ Synced to Supabase Cloud Database!', 'success');
+      } else {
+        const errText = await res.text();
+        console.error('Supabase Sync Error:', res.status, errText);
+        if (window.showToast) window.showToast(`Supabase Sync Status (${res.status}): ${errText.substring(0, 50)}`, 'error');
+      }
+    } catch (err) {
+      console.error('Supabase Network Error:', err);
+    }
+  }
 }
 
-// Global API instance
 window.DentalAPI = new DentalDataAPI();
